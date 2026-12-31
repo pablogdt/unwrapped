@@ -286,7 +286,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     <div class="uw-grid">
       <div class="uw-card" id="card-responde" data-embeddable>
         <h3>A quién contesta más cada uno</h3>
-        <p class="sub">Cuenta como respuesta el primer mensaje de otra persona, enviado menos de 10 minutos después.</p>
+        <p class="sub">Se cuenta que alguien contesta a otra persona cuando escribe justo después de ella, con menos de 10 minutos de diferencia. No tiene en cuenta las respuestas citadas ni las menciones con @.</p>
         <table id="tb-responde" data-source="responde_a" data-row-key="anio,de">
           <thead><tr><th data-field="de">Persona</th><th data-field="a">Contesta sobre todo a</th><th data-field="veces">Veces</th></tr></thead>
           <tbody></tbody>
@@ -409,7 +409,7 @@ function agg() {
   d3.rollup(act.filter((r) => r.tipo === 'dia'), (v) => ({ orden: +v[0].orden, mensajes: d3.sum(v, (r) => +r.mensajes) }), (r) => r.clave).forEach((o, clave) => por_dia_semana.push({ anio: 'sel', clave, orden: o.orden, mensajes: o.mensajes }));
   por_dia_semana.sort((a, b) => a.orden - b.orden);
   d3.rollup(act.filter((r) => r.tipo === 'hora'), (v) => d3.sum(v, (r) => +r.mensajes), (r) => r.autor, (r) => +r.orden).forEach((m, autor) => m.forEach((n, hora) => horas.push({ anio: 'sel', autor, hora, mensajes: n })));
-  d3.rollup(X('respuestas'), (v) => d3.sum(v, (r) => +r.veces), (r) => r.de, (r) => r.a).forEach((m, de) => { const [a, veces] = d3.greatest(Array.from(m), (e) => e[1]); responde_a.push({ anio: 'sel', de, a, veces }); });
+  d3.rollup(X('respuestas'), (v) => d3.sum(v, (r) => +r.veces), (r) => r.a, (r) => r.de).forEach((m, de) => { const [a, veces] = d3.greatest(Array.from(m), (e) => e[1]); responde_a.push({ anio: 'sel', de, a, veces }); });
   responde_a.sort((x, y) => y.veces - x.veces);
   d3.rollup(X('palabras_formas'), (v) => d3.sum(v, (r) => +r.menciones), (r) => r.palabra, (r) => r.forma).forEach((m, palabra) => Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([forma, n]) => palabras_formas.push({ anio: 'sel', palabra, forma, menciones: n })));
   d3.rollup(X('enlaces_emojis'), (v) => d3.sum(v, (r) => +r.n), (r) => r.tipo, (r) => r.clave).forEach((m, tipo) => Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([clave, n]) => enlaces_emojis.push({ anio: 'sel', tipo, clave, n })));
